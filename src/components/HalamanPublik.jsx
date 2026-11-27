@@ -333,6 +333,31 @@ export default function HalamanPublik() {
     }
   }, [])
 
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+
+    const targets = document.querySelectorAll('main > section, main > section .card')
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.05, rootMargin: '0px 0px -32px 0px' })
+
+    document.documentElement.classList.add('scroll-reveal-ready')
+    targets.forEach((target, index) => {
+      target.style.setProperty('--scroll-reveal-delay', `${(index % 4) * 75}ms`)
+      observer.observe(target)
+    })
+
+    return () => {
+      observer.disconnect()
+      document.documentElement.classList.remove('scroll-reveal-ready')
+    }
+  }, [])
+
   return (
     <div className="public-site min-h-screen">
       {introPhase !== 'hidden' && (
